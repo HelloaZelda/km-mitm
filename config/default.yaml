@@ -1,0 +1,73 @@
+hid:
+  keyboard_path: /dev/hidg0
+  mouse_path: /dev/hidg1
+
+devices:
+  # Prefer /dev/input/by-id/<name>; fallback to auto-scan event nodes.
+  keyboard_by_id: usb-Spark_WIN_68_HE_PRO_1004863259-event-kbd
+  mouse_by_id: usb-Spark_WIN_68_HE_PRO_1004863259-if01-event-mouse
+  grab_devices: true
+  # If false, bridge can start in injection-only mode when no physical devices found.
+  require_physical_devices: false
+
+mode:
+  # Single-mode build: mode is fixed to fusion. Hotkey toggle is disabled.
+  default: fusion
+  toggle_hotkey: []
+  emergency_esc_interval_ms: 700
+  # auto_block is disabled in single-mode build.
+  auto_block_keyboard: false
+  auto_block_mouse: false
+  # Boot keyboard rollover handling when >6 non-mod keys are down.
+  rollover_policy: drop_new   # drop_new | drop_oldest
+
+inject:
+  key_delay_ms: 12
+  click_hold_ms: 20
+  # Smooth relative mouse move defaults (can be overridden per command).
+  smooth_speed_x: 1200.0
+  smooth_speed_y: 1200.0
+  smooth_interval_ms: 8
+  # kmNet-style policy for /api/mouse/rel(mode=smooth):
+  # - overwrite: keep only latest target (no backlog, "latest wins")
+  # - merge: accumulate deltas
+  smooth_policy: overwrite
+  # Raw relative move policy for /api/mouse/rel(mode=raw):
+  # - overwrite: keep only latest delta (ultra-low-latency tracking, no backlog)
+  # - queue: enqueue into bounded raw queue (drop-oldest on full)
+  raw_policy: overwrite
+  # Human-like second-level movement defaults.
+  human_duration_s: 1.2
+  human_interval_ms: 8
+  human_jitter: 0.12
+  # Physical mouse passthrough feel tuning.
+  phys_mouse_scale_x: 1.0
+  phys_mouse_scale_y: 1.0
+  phys_mouse_accel_gain: 0.2
+  phys_mouse_accel_ref: 8.0
+  phys_mouse_accel_cap: 2.5
+
+profiles:
+  # Single-profile build: only game profile is used.
+  default_mouse_profile: game
+  game:
+    phys_mouse_scale_x: 1.25
+    phys_mouse_scale_y: 1.25
+    phys_mouse_accel_gain: 0.6
+    phys_mouse_accel_ref: 6.0
+    phys_mouse_accel_cap: 3.5
+
+control:
+  enable_http_control: true
+  listen_host: 0.0.0.0
+  listen_port: 8787
+  stream_interval_ms: 1000
+  # Optional API auth key. When set, clients must send X-API-Key.
+  api_key: null
+  # Optional legacy local Unix socket control.
+  enable_unix_socket: false
+  socket_path: /run/km-mitm.sock
+
+log:
+  level: INFO
+  file: null

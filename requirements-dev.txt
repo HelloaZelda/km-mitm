@@ -1,0 +1,5 @@
+pytest>=8.0.0
+PyYAML>=6.0.1
+
+# Note: `evdev` is Linux-only and is intentionally not included here so that
+# local unit tests can run on non-Linux machines (e.g., Windows).

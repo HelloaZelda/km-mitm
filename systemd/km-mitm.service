@@ -1,0 +1,23 @@
+[Unit]
+Description=KM MITM USB HID bridge
+After=local-fs.target
+Wants=network.target
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/opt/km-mitm
+ExecStartPre=/bin/bash /opt/km-mitm/scripts/gadget_km.sh
+ExecStart=/usr/bin/python3 -m src.km_bridge --config /etc/km-mitm.yaml
+Restart=always
+RestartSec=1
+
+# Hardening (keep device access open for HID/input)
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+ReadWritePaths=/run /dev /sys/kernel/config /sys/class/udc
+
+[Install]
+WantedBy=multi-user.target

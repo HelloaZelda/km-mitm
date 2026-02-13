@@ -1,0 +1,696 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>KM MITM 控制面板</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #081321;
+      --panel: rgba(15, 33, 56, 0.86);
+      --line: #3d5f86;
+      --line2: #2f5579;
+      --text: #e8f3ff;
+      --dim: #9ab4d1;
+      --ok: #2ecc8c;
+      --warn: #ff6a6a;
+      --amber: #ffcf5a;
+      --shadow: 0 20px 42px rgba(0,0,0,.32);
+      --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --sans: Manrope, "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, Segoe UI, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      color: var(--text);
+      background:
+        radial-gradient(900px 500px at 7% -8%, #28456b, transparent 56%),
+        radial-gradient(900px 500px at 92% -12%, #1a5f74, transparent 58%),
+        linear-gradient(148deg, #06101b, var(--bg));
+      min-height: 100vh;
+      padding: 18px;
+    }
+    .wrap { max-width: 1320px; margin: 0 auto; }
+
+    .hero {
+      margin-bottom: 12px;
+      background: linear-gradient(135deg, #123258 0%, #1b4a78 100%);
+      border: 1px solid #4e79a3;
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .hero h1 { margin: 0; font-size: 26px; font-weight: 800; letter-spacing: .02em; }
+    .hero p { margin: 4px 0 0; color: #c7dbef; font-size: 14px; }
+    .badges { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+    .badge {
+      border: 1px solid #6892b9;
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 12px;
+      background: #173b5d;
+      font-family: var(--sans);
+    }
+
+    .topbar {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .pill {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 10px 12px;
+      box-shadow: var(--shadow);
+    }
+    .label { color: var(--dim); font-size: 12px; letter-spacing: .05em; text-transform: uppercase; }
+    .value { margin-top: 4px; font-size: 16px; font-weight: 800; }
+    .ok { color: var(--ok); }
+    .warn { color: var(--warn); }
+    .amber { color: var(--amber); }
+    .mono { font-family: var(--mono); }
+
+    .row2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .row1 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .row3 {
+      display: grid;
+      grid-template-columns: 1.1fr .9fr;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+    .card h2 {
+      margin: 0;
+      padding: 12px 14px;
+      font-size: 14px;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      color: #bdd8f4;
+      border-bottom: 1px solid #3a6089;
+      background: #12263f;
+    }
+    .body { padding: 12px 14px; }
+
+    .kv-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .mini {
+      border: 1px solid var(--line2);
+      border-radius: 12px;
+      padding: 10px 12px;
+      background: rgba(9, 19, 33, .55);
+    }
+    .mini .k { color: var(--dim); font-size: 12px; text-transform: uppercase; letter-spacing: .06em; }
+    .mini .v { margin-top: 4px; font-weight: 800; }
+    .mini select {
+      width: 100%;
+      margin-top: 6px;
+      background: rgba(9, 19, 33, .55);
+      border: 1px solid var(--line2);
+      border-radius: 12px;
+      color: var(--text);
+      padding: 10px 12px;
+      font-family: var(--mono);
+      font-size: 12px;
+      outline: none;
+    }
+
+    .dev-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      gap: 8px;
+    }
+    .dev-list li {
+      white-space: pre-wrap;
+      font-family: var(--mono);
+      font-size: 12px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--line2);
+      background: rgba(9, 19, 33, .52);
+    }
+    .dev-list li.sel { border-color: #7bb3ff; box-shadow: 0 0 0 1px rgba(123,179,255,.35) inset; }
+    .dev-list li.empty { color: var(--dim); font-family: var(--sans); }
+
+    table { width: 100%; border-collapse: collapse; font-family: var(--mono); font-size: 12px; }
+    td { padding: 8px 6px; border-bottom: 1px solid #244866; vertical-align: top; }
+
+    .actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+    button {
+      cursor: pointer;
+      border: 1px solid #6a96be;
+      border-radius: 12px;
+      padding: 10px 12px;
+      background: linear-gradient(135deg, #1b4a78, #1a3858);
+      color: #e8f3ff;
+      font-weight: 800;
+      letter-spacing: .03em;
+      transition: transform .05s ease, filter .2s ease;
+    }
+    button:hover { filter: brightness(1.08); }
+    button:active { transform: translateY(1px); }
+    .warn-btn { border-color: #ff8f8f; background: linear-gradient(135deg, #7b2a2a, #4b1f1f); }
+    .amber-btn { border-color: #ffd88a; background: linear-gradient(135deg, #85661e, #4a3b18); }
+
+    .alerts { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+    .alerts li {
+      border: 1px solid #5e3c3c;
+      border-radius: 12px;
+      padding: 10px 12px;
+      background: rgba(90, 22, 22, .5);
+      font-family: var(--mono);
+      font-size: 12px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .ok-row { border-color: #256a52 !important; background: rgba(14, 56, 38, .55) !important; }
+
+    .raw {
+      margin-top: 12px;
+      border: 1px solid var(--line2);
+      border-radius: 12px;
+      padding: 10px 12px;
+      background: rgba(9, 19, 33, .52);
+      font-family: var(--mono);
+      font-size: 12px;
+      color: #bad8f8;
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: 220px;
+      overflow: auto;
+    }
+
+    .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .info-block { border: 1px solid var(--line2); border-radius: 14px; overflow: hidden; background: rgba(9, 19, 33, .45); }
+    .info-head { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border-bottom: 1px solid #244866; gap: 10px; }
+    .info-title { font-weight: 800; letter-spacing: .04em; }
+    .copy-btn { padding: 7px 10px; border-radius: 10px; font-size: 12px; }
+    .info-pre { margin: 0; padding: 10px 12px; font-family: var(--mono); font-size: 12px; max-height: 260px; overflow: auto; }
+
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .field { display: grid; gap: 6px; }
+    .field label { color: var(--dim); font-size: 12px; letter-spacing: .03em; }
+    .field input, .field textarea, .field select {
+      width: 100%;
+      background: rgba(9, 19, 33, .55);
+      border: 1px solid var(--line2);
+      border-radius: 12px;
+      color: var(--text);
+      padding: 10px 12px;
+      font-family: var(--mono);
+      font-size: 12px;
+      outline: none;
+    }
+    .hint { color: var(--dim); font-size: 12px; line-height: 1.35; }
+
+    @media (max-width: 1100px) {
+      .hero { display: block; }
+      .badges { margin-top: 10px; justify-content: flex-start; }
+      .topbar { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .row2, .row3 { grid-template-columns: 1fr; }
+      .info-grid { grid-template-columns: 1fr; }
+      .form-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 620px) {
+      .topbar { grid-template-columns: 1fr; }
+      .kv-grid { grid-template-columns: 1fr; }
+      .actions { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="hero">
+      <div>
+        <h1>KM MITM 控制面板</h1>
+        <p>Orange Pi CM5 键鼠中间人桥接，支持直通、注入、热键仲裁与急停。</p>
+      </div>
+      <div class="badges">
+        <span class="badge">SSE 实时流</span>
+        <span id="badgeMode" class="badge">模式: 融合(单模式)</span>
+        <span id="badgeProfile" class="badge">鼠标档位: 游戏</span>
+        <span id="badgeInput" class="badge">输入在线: -</span>
+      </div>
+    </section>
+
+    <div class="topbar">
+      <div class="pill"><div class="label">连接状态</div><div id="conn" class="value warn">未连接</div></div>
+      <div class="pill"><div class="label">当前模式</div><div id="mode" class="value">fusion</div></div>
+      <div class="pill"><div class="label">更新延迟</div><div id="latency" class="value">- ms</div></div>
+      <div class="pill"><div class="label">最后更新</div><div id="lastUpdate" class="value mono" style="font-size:12px;">-</div></div>
+      <div class="pill"><div class="label">键盘数量</div><div id="kbdCount" class="value">0</div></div>
+      <div class="pill"><div class="label">鼠标数量</div><div id="mouseCount" class="value">0</div></div>
+    </div>
+
+    <div class="row2">
+      <section class="card">
+        <h2>真实键盘设备（Host 侧）</h2>
+        <div class="body">
+          <div class="kv-grid">
+            <div class="mini"><div class="k">当前绑定</div><div id="kbdSelected" class="v mono">-</div></div>
+            <div class="mini"><div class="k">键盘透传</div><div id="kbdForward" class="v">-</div></div>
+          </div>
+          <div class="kv-grid">
+            <div class="mini">
+              <div class="k">手动选择（建议 by-id）</div>
+              <select id="kbdPick" aria-label="选择键盘设备"></select>
+              <div class="hint">设备拔插后如果识别错误，可以在这里固定选择。</div>
+            </div>
+            <div class="mini">
+              <div class="k">操作</div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px;">
+                <button onclick="applyPick('keyboard')">应用</button>
+                <button class="warn-btn" onclick="clearPick('keyboard')">清除</button>
+              </div>
+            </div>
+          </div>
+          <ul id="kbdList" class="dev-list"><li class="empty">暂无键盘</li></ul>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>真实鼠标设备（Host 侧）</h2>
+        <div class="body">
+          <div class="kv-grid">
+            <div class="mini"><div class="k">当前绑定</div><div id="mouseSelected" class="v mono">-</div></div>
+            <div class="mini"><div class="k">鼠标透传</div><div id="mouseForward" class="v">-</div></div>
+          </div>
+          <div class="kv-grid">
+            <div class="mini">
+              <div class="k">手动选择（建议 by-id）</div>
+              <select id="mousePick" aria-label="选择鼠标设备"></select>
+              <div class="hint">2.4G 接收器往往有多个接口，建议锁定真正带 REL_X/REL_Y 的那个。</div>
+            </div>
+            <div class="mini">
+              <div class="k">操作</div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px;">
+                <button onclick="applyPick('mouse')">应用</button>
+                <button class="warn-btn" onclick="clearPick('mouse')">清除</button>
+              </div>
+            </div>
+          </div>
+          <ul id="mouseList" class="dev-list"><li class="empty">暂无鼠标</li></ul>
+        </div>
+      </section>
+    </div>
+
+    <div class="row3">
+      <section class="card">
+        <h2>OTG / HID 状态（目标电脑侧看到的）</h2>
+        <div class="body">
+          <table>
+            <tbody>
+              <tr><td>UDC 绑定</td><td id="udcBound" class="mono">-</td><td id="udcState">-</td></tr>
+              <tr><td>UDC 链路状态</td><td id="udcLink" class="mono">-</td><td id="udcLinkState">-</td></tr>
+              <tr><td>HID 键盘节点</td><td id="hidKbd" class="mono">-</td><td id="hidKbdState">-</td></tr>
+              <tr><td>HID 鼠标节点</td><td id="hidMouse" class="mono">-</td><td id="hidMouseState">-</td></tr>
+              <tr><td>键盘函数参数</td><td id="hidKbdDesc" class="mono">-</td><td>-</td></tr>
+              <tr><td>鼠标函数参数</td><td id="hidMouseDesc" class="mono">-</td><td>-</td></tr>
+              <tr><td>队列深度</td><td id="queueDepth" class="mono">-</td><td>-</td></tr>
+              <tr><td>RTT</td><td id="rtt" class="mono">-</td><td>-</td></tr>
+            </tbody>
+          </table>
+          <div class="actions">
+            <button class="warn-btn" onclick="sendCmd({cmd:'stop'})">急停释放</button>
+          </div>
+          <div id="raw" class="raw">等待状态流...</div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>USB Gadget 配置（写入 /etc/km-mitm-usb-gadget.env）</h2>
+        <div class="body">
+          <div class="form-grid">
+            <div class="field">
+              <label for="usbMan">Manufacturer（厂商）</label>
+              <input id="usbMan" placeholder="例如 OrangePi" autocomplete="off">
+            </div>
+            <div class="field">
+              <label for="usbProd">Product（产品名）</label>
+              <input id="usbProd" placeholder="例如 KM MITM HID Bridge" autocomplete="off">
+            </div>
+            <div class="field">
+              <label for="usbSerial">Serial（序列号，可空）</label>
+              <input id="usbSerial" placeholder="例如 ba025a5c7c1a4b0c" autocomplete="off">
+              <div class="hint">仅允许 `[A-Za-z0-9._-]`，最长 32；留空将由脚本自动生成稳定序列号。</div>
+            </div>
+            <div class="field">
+              <label>目标电脑当前枚举到的有效值</label>
+              <textarea id="usbEffective" rows="6" readonly></textarea>
+            </div>
+          </div>
+          <div class="actions" style="grid-template-columns:1fr 1fr 1fr;margin-top:12px;">
+            <button onclick="reloadGadgetEnv()">重新读取</button>
+            <button onclick="saveGadgetEnv(false)">保存</button>
+            <button class="amber-btn" onclick="saveGadgetEnv(true)">保存并应用</button>
+          </div>
+          <div id="usbMsg" class="raw" style="max-height:160px;">提示：应用会重新运行 gadget 脚本并绑定 UDC，可能导致目标电脑短暂重连。</div>
+        </div>
+      </section>
+    </div>
+
+    <div class="row1">
+      <section class="card">
+        <h2>设备信息提取（当前绑定）</h2>
+        <div class="body">
+          <div class="info-grid">
+            <div class="info-block">
+              <div class="info-head">
+                <div class="info-title">键盘信息</div>
+                <button class="copy-btn" onclick="copyJson('kbdInfo')">复制 JSON</button>
+              </div>
+              <pre id="kbdInfo" class="info-pre">{}</pre>
+            </div>
+            <div class="info-block">
+              <div class="info-head">
+                <div class="info-title">鼠标信息</div>
+                <button class="copy-btn" onclick="copyJson('mouseInfo')">复制 JSON</button>
+              </div>
+              <pre id="mouseInfo" class="info-pre">{}</pre>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="row2">
+      <section class="card">
+        <h2>告警与事件</h2>
+        <div class="body">
+          <ul id="alerts" class="alerts"><li class="ok-row">等待实时数据...</li></ul>
+        </div>
+      </section>
+      <section class="card">
+        <h2>调试：完整 status JSON</h2>
+        <div class="body">
+          <div class="hint">用于排查设备识别、抓取、OTG 链路和写入错误。</div>
+          <div id="raw2" class="raw">等待状态流...</div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+<script>
+const apiKey = new URLSearchParams(location.search).get('key') || '';
+const streamUrl = '/api/stream' + (apiKey ? ('?key=' + encodeURIComponent(apiKey)) : '');
+let es = null;
+let lastTickMs = null;
+let lastStatusAt = 0;
+let lastGadgetPullAt = 0;
+
+function setText(id, text){ const el = document.getElementById(id); if (el) el.textContent = text; }
+function setPre(id, text){ const el = document.getElementById(id); if (el) el.textContent = text; }
+function setState(id, ok){
+  const el = document.getElementById(id); if (!el) return;
+  el.textContent = ok ? '正常' : '异常';
+  el.className = ok ? 'ok' : 'warn';
+}
+function fmtDev(d){
+  const head = `${d.path || '-'} | ${d.name || 'unknown'}`;
+  const tail = `VID:PID=${d.vendor || '-'}:${d.product || '-'} BUS=${d.bustype || '-'} PHYS=${d.phys || '-'} UNIQ=${d.uniq || '-'}`;
+  const byId = Array.isArray(d.by_id) && d.by_id.length ? (`BYID=${d.by_id.join(',')}`) : 'BYID=-';
+  return `${head}\\n${tail}\\n${byId}`;
+}
+
+function setOptions(selectId, devices){
+  const sel = document.getElementById(selectId);
+  if (!sel) return;
+  const cur = sel.value || '';
+  sel.innerHTML = '';
+
+  const opt0 = document.createElement('option');
+  opt0.value = '';
+  opt0.textContent = '(自动)';
+  sel.appendChild(opt0);
+
+  devices.forEach((d) => {
+    const byId = (Array.isArray(d.by_id) && d.by_id.length) ? d.by_id : [];
+    byId.forEach((name) => {
+      const o = document.createElement('option');
+      o.value = name;
+      const dtype = d._type ? d._type : 'unknown';
+      o.textContent = `[by-id][${dtype}] ${name} -> ${d.path} | ${d.name}`;
+      sel.appendChild(o);
+    });
+    const o2 = document.createElement('option');
+    o2.value = d.path || '';
+    const dtype2 = d._type ? d._type : 'unknown';
+    o2.textContent = `[event][${dtype2}] ${d.path} | ${d.name}`;
+    sel.appendChild(o2);
+  });
+
+  if (cur) sel.value = cur;
+}
+
+async function applyPick(kind){
+  const id = kind === 'keyboard' ? 'kbdPick' : 'mousePick';
+  const val = (document.getElementById(id) || {}).value || '';
+  if (!val){
+    await sendCmd({cmd:'clear_input_device', kind});
+    return;
+  }
+  await sendCmd({cmd:'set_input_device', kind, value: val});
+}
+async function clearPick(kind){ await sendCmd({cmd:'clear_input_device', kind}); }
+
+async function copyJson(id){
+  const el = document.getElementById(id);
+  if (!el) return;
+  const text = el.textContent || '';
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch (_) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+  }
+}
+
+function renderDevList(id, list, selectedPath){
+  const ul = document.getElementById(id);
+  if (!ul) return;
+  ul.innerHTML = '';
+  if (!list.length){
+    const li = document.createElement('li');
+    li.className = 'empty';
+    li.textContent = id === 'kbdList' ? '暂无键盘' : '暂无鼠标';
+    ul.appendChild(li);
+    return;
+  }
+  list.forEach((d) => {
+    const li = document.createElement('li');
+    if (selectedPath && d.path === selectedPath) li.className = 'sel';
+    li.textContent = fmtDev(d);
+    ul.appendChild(li);
+  });
+}
+
+async function sendCmd(payload){
+  const headers = {'Content-Type': 'application/json'};
+  if (apiKey) headers['X-API-Key'] = apiKey;
+  const r = await fetch('/api/command', {method:'POST', headers, body: JSON.stringify(payload)});
+  const j = await r.json();
+  if (!r.ok || !j.ok) throw new Error(JSON.stringify(j));
+  return j;
+}
+
+async function pullStatusOnce(){
+  const headers = {};
+  if (apiKey) headers['X-API-Key'] = apiKey;
+  const r = await fetch('/api/status' + (apiKey ? ('?key=' + encodeURIComponent(apiKey)) : ''), {method: 'GET', headers, cache: 'no-store'});
+  if (!r.ok) throw new Error('status fetch failed: ' + r.status);
+  const j = await r.json();
+  if (j && j.ok && j.status) renderStatus(j.status);
+}
+
+function renderStatus(st){
+  lastStatusAt = Date.now();
+  const now = performance.now();
+  if (lastTickMs !== null) setText('latency', Math.round(now - lastTickMs) + ' ms');
+  lastTickMs = now;
+
+  // Single-mode build UI
+  setText('mode', st.mode || 'fusion');
+  setText('badgeMode', '模式: 融合(单模式)');
+  setText('badgeProfile', '鼠标档位: 游戏');
+  setText('lastUpdate', st.last_update || '-');
+  setText('queueDepth', String(st.queue_depth ?? '-'));
+  setText('rtt', st.rtt && st.rtt.last_command_ms != null ? (st.rtt.last_command_ms + ' ms') : '-');
+
+  const connected = st.connected_devices || {};
+  const keyboards = Array.isArray(connected.keyboards) ? connected.keyboards : [];
+  const mice = Array.isArray(connected.mice) ? connected.mice : [];
+  const others = Array.isArray(connected.others) ? connected.others : [];
+  setText('kbdCount', String(keyboards.length));
+  setText('mouseCount', String(mice.length));
+  setText('badgeInput', `输入在线: ${keyboards.length + mice.length > 0 ? '是' : '否'}`);
+
+  const dev = st.devices || {};
+  const pass = st.passthrough || {};
+  setText('kbdSelected', dev.keyboard || '-');
+  setText('mouseSelected', dev.mouse || '-');
+  const kf = !!pass.keyboard_forward;
+  const mf = !!pass.mouse_forward;
+  setText('kbdForward', kf ? '已启用' : '已屏蔽');
+  setText('mouseForward', mf ? '已启用' : '已屏蔽');
+  const kfEl = document.getElementById('kbdForward'); if (kfEl) kfEl.className = 'v ' + (kf ? 'ok' : 'warn');
+  const mfEl = document.getElementById('mouseForward'); if (mfEl) mfEl.className = 'v ' + (mf ? 'ok' : 'warn');
+
+  renderDevList('kbdList', keyboards, dev.keyboard || '');
+  renderDevList('mouseList', mice, dev.mouse || '');
+  const allForPick = []
+    .concat(keyboards.map((d) => Object.assign({_type:'kbd'}, d)))
+    .concat(mice.map((d) => Object.assign({_type:'mouse'}, d)))
+    .concat(others.map((d) => Object.assign({_type:'other'}, d)));
+  setOptions('kbdPick', allForPick);
+  setOptions('mousePick', allForPick);
+
+  setPre('kbdInfo', JSON.stringify(dev.keyboard_info || null, null, 2));
+  setPre('mouseInfo', JSON.stringify(dev.mouse_info || null, null, 2));
+
+  const udc = st.udc || {};
+  setText('udcBound', udc.bound || '-');
+  setText('udcLink', udc.state || '-');
+  setState('udcState', !!udc.bound);
+  setState('udcLinkState', udc.state && udc.state !== 'not attached');
+
+  const hid = st.hid || {};
+  setText('hidKbd', hid.keyboard_path || '-');
+  setText('hidMouse', hid.mouse_path || '-');
+  setState('hidKbdState', !!hid.keyboard_ready);
+  setState('hidMouseState', !!hid.mouse_ready);
+
+  const detail = hid.detail || {};
+  const kbdD = detail.keyboard || {};
+  const mouseD = detail.mouse || {};
+  setText('hidKbdDesc', `protocol=${kbdD.protocol || '-'} subclass=${kbdD.subclass || '-'} len=${kbdD.report_length || '-'} desc=${kbdD.report_desc_size || '-'}`);
+  setText('hidMouseDesc', `protocol=${mouseD.protocol || '-'} subclass=${mouseD.subclass || '-'} len=${mouseD.report_length || '-'} desc=${mouseD.report_desc_size || '-'}`);
+
+  const alerts = document.getElementById('alerts');
+  if (alerts){
+    alerts.innerHTML = '';
+    const errs = Array.isArray(st.errors) ? st.errors : [];
+    const events = Array.isArray(st.events) ? st.events : [];
+    if (!errs.length){
+      const li = document.createElement('li'); li.className = 'ok-row'; li.textContent = '当前无错误'; alerts.appendChild(li);
+    } else {
+      errs.forEach((e) => { const li = document.createElement('li'); li.textContent = e; alerts.appendChild(li); });
+    }
+    events.slice(0, 30).forEach((e) => {
+      const li = document.createElement('li'); li.className = e.includes('warning:') ? '' : 'ok-row'; li.textContent = e; alerts.appendChild(li);
+    });
+  }
+
+  setText('raw', JSON.stringify(st, null, 2));
+  setText('raw2', JSON.stringify(st, null, 2));
+
+  if (!lastGadgetPullAt || (Date.now() - lastGadgetPullAt) > 5000) {
+    reloadGadgetEnv().catch(() => {});
+  }
+}
+
+function connect(){
+  if (es) es.close();
+  setText('conn', '连接中...');
+  const conn = document.getElementById('conn'); if (conn) conn.className = 'value';
+
+  es = new EventSource(streamUrl);
+  es.onopen = () => { setText('conn', '实时在线'); const c = document.getElementById('conn'); if (c) c.className = 'value ok'; };
+  es.onerror = () => { setText('conn', '已断开'); const c = document.getElementById('conn'); if (c) c.className = 'value warn'; };
+
+  es.addEventListener('status', (ev) => {
+    try { const msg = JSON.parse(ev.data); if (msg && msg.ok && msg.status) renderStatus(msg.status); } catch (_) {}
+  });
+  es.onmessage = (ev) => {
+    try { const msg = JSON.parse(ev.data); if (msg && msg.ok && msg.status) renderStatus(msg.status); } catch (_) {}
+  };
+}
+
+function _setUsbMsg(text, ok){
+  const el = document.getElementById('usbMsg');
+  if (!el) return;
+  el.textContent = text;
+  el.style.borderColor = ok ? '#256a52' : '#5e3c3c';
+}
+function _renderEffective(eff){
+  const el = document.getElementById('usbEffective');
+  if (!el) return;
+  el.value = JSON.stringify(eff || {}, null, 2);
+}
+
+async function reloadGadgetEnv(){
+  lastGadgetPullAt = Date.now();
+  const j = await sendCmd({cmd:'get_usb_gadget_env'});
+  const env = j.env || {};
+  const eff = j.effective || {};
+  const man = document.getElementById('usbMan'); if (man) man.value = env.USB_MANUFACTURER || '';
+  const prod = document.getElementById('usbProd'); if (prod) prod.value = env.USB_PRODUCT || '';
+  const ser = document.getElementById('usbSerial'); if (ser) ser.value = env.USB_SERIAL || '';
+  _renderEffective(eff);
+  _setUsbMsg(`已读取：${j.path || '/etc/km-mitm-usb-gadget.env'}（保存后需“保存并应用”才会让目标电脑重枚举）`, true);
+}
+
+async function saveGadgetEnv(applyNow){
+  const man = (document.getElementById('usbMan') || {}).value || '';
+  const prod = (document.getElementById('usbProd') || {}).value || '';
+  const ser = (document.getElementById('usbSerial') || {}).value || '';
+  try {
+    const j = await sendCmd({cmd:'set_usb_gadget_env', manufacturer: man, product: prod, serial: ser, apply: !!applyNow});
+    _renderEffective(j.effective || {});
+    const applied = j.applied ? `\napply rc=${j.applied.returncode}\nstdout:\n${j.applied.stdout || ''}\nstderr:\n${j.applied.stderr || ''}` : '';
+    _setUsbMsg(`已保存到：${j.path || '/etc/km-mitm-usb-gadget.env'}${applyNow ? '（已尝试应用）' : ''}${applied}`, true);
+  } catch (e) {
+    _setUsbMsg('保存失败：' + (e && e.message ? e.message : String(e)), false);
+  }
+}
+
+connect();
+setInterval(async () => {
+  try {
+    if (!lastStatusAt || (Date.now() - lastStatusAt) > 3000) {
+      await pullStatusOnce();
+      const conn = document.getElementById('conn');
+      if (conn && conn.className !== 'value ok') { setText('conn', '轮询兜底'); conn.className = 'value ok'; }
+    }
+  } catch (_) {}
+}, 2000);
+
+reloadGadgetEnv().catch(() => {});
+</script>
+</body>
+</html>
